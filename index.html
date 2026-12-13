@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Currency Calculator</title>
-<meta name="claude:search" content="Калькулятор конвертации рублей в юани через доллар США. Вводишь курсы USD/RUB и USD/CNY, сумму в рублях или юанях и комиссию, а результат и промежуточная сумма в долларах пересчитываются сразу; направление меняется одной кнопкой. Окно в стиле macOS с эффектом жидкого стекла на цветных обоях, крупные цифры, светлая и тёмная темы. Currency converter, обменный калькулятор, кросс-курс.">
+<meta name="claude:search" content="Калькулятор конвертации рублей в юани через доллар США. Вводишь курсы USD/RUB и USD/CNY, сумму в рублях или юанях и комиссию, а результат и промежуточная сумма в долларах пересчитываются сразу; направление меняется одной кнопкой. Курсы можно вписать вручную или подтянуть автоматически (ЦБ РФ). Окно в стиле macOS с эффектом жидкого стекла на цветных обоях, крупные цифры, светлая и тёмная темы. Currency converter, обменный калькулятор, кросс-курс.">
 <script>
 /* тема до первой отрисовки: сохранённая, из Telegram (адрес запуска), от окружения или системная */
 !function(r){
@@ -35,7 +35,8 @@
 --btn:rgba(255,255,255,.6);--btnh:rgba(255,255,255,.88);--rim:#fff;--rim2:rgba(255,255,255,.35);--line:rgba(12,14,20,.08);
 --acc:#0071e3;--ring:rgba(0,113,227,.3);--err:#d70015;--sh:rgba(16,40,96,.3);
 --edge:rgba(0,0,0,.1);--seg:rgba(12,14,20,.07);--thumb:#fff;--swapbg:rgba(255,255,255,.92);--track:rgba(12,14,20,.12);
---winSolid:#eef2f8;--winOpaque:rgba(244,247,252,.93)}
+--winSolid:#eef2f8;--winOpaque:rgba(244,247,252,.93);
+--gfill:rgba(255,255,255,.22);--gedge:rgba(255,255,255,.85);--gglow:rgba(255,255,255,.95);--press:rgba(255,255,255,.85)}
 :root[data-theme=dark]{color-scheme:dark;
 --s1:#040817;--s2:#0a1634;--wa:#0d2566;--wb:#1c4fb0;--wc:#07505c;--wd:#173c98;--we:#5e2424;--wf:#b8543f;
 --glow:rgba(90,130,255,.3);--sheen:rgba(150,190,255,.28);
@@ -44,7 +45,8 @@
 --btn:rgba(255,255,255,.09);--btnh:rgba(255,255,255,.15);--rim:rgba(255,255,255,.3);--rim2:rgba(255,255,255,.06);--line:rgba(255,255,255,.08);
 --acc:#2997ff;--ring:rgba(41,151,255,.42);--err:#ff6b63;--sh:rgba(0,0,0,.6);
 --edge:rgba(0,0,0,.7);--seg:rgba(255,255,255,.08);--thumb:rgba(255,255,255,.17);--swapbg:rgba(60,66,88,.92);--track:rgba(255,255,255,.14);
---winSolid:#151a28;--winOpaque:rgba(18,22,36,.93)}
+--winSolid:#151a28;--winOpaque:rgba(18,22,36,.93);
+--gfill:rgba(255,255,255,.1);--gedge:rgba(255,255,255,.45);--gglow:rgba(255,255,255,.5);--press:rgba(255,255,255,.3)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--s2);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
@@ -72,16 +74,23 @@ box-shadow:0 50px 100px -40px var(--sh),0 0 0 .5px var(--edge)}
 h1{font-size:16px;font-weight:600;line-height:1.2;letter-spacing:-.01em}
 .app p{font-size:13px;color:var(--ink2);line-height:1.25}
 .tools{display:flex;gap:8px;justify-content:flex-end}
-.ib,.pill{border:0;min-height:44px;border-radius:999px;background:var(--btn);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;box-shadow:0 1px 3px rgba(0,0,0,.08);transition:background .2s,transform .2s}
+.ib,.pill{border:0;min-height:44px;border-radius:999px;background:var(--btn);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;box-shadow:0 1px 3px rgba(0,0,0,.08);transition:background .2s,scale .45s cubic-bezier(.3,1.7,.5,1)}
 .ib{width:44px}.pill{padding:0 16px 0 13px;font-size:14px;font-weight:500}
 .ib:hover,.pill:hover,.swap:hover{background:var(--btnh)}
-.ib:active,.pill:active,.swap:active{transform:scale(.94)}
+/* интерактивное стекло: кнопка при нажатии подрастает и светится в точке касания */
+.ib::before,.pill::before,.swap::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .4s;background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),var(--press),transparent 70%)}
+.ib>*,.pill>*,.swap>*{position:relative}
+.press{scale:1.12}
+.press::before{opacity:1;transition:opacity .06s}
 svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.seg{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:3px;border-radius:999px;background:var(--seg)}
-.seg button{position:relative;z-index:1;border:0;background:none;min-height:38px;padding:0 18px;border-radius:999px;font-size:14px;font-weight:500;color:var(--ink2);cursor:pointer;white-space:nowrap}
+.seg{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:3px;border-radius:999px;background:var(--seg);touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.seg button{position:relative;z-index:1;border:0;background:none;min-height:38px;padding:0 18px;border-radius:999px;font-size:14px;font-weight:500;color:var(--ink2);cursor:pointer;white-space:nowrap;transition:scale .35s cubic-bezier(.3,1.6,.5,1),color .2s}
 .seg button[aria-checked=true]{color:var(--ink)}
-.thumb{position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:999px;background:var(--thumb);box-shadow:0 3px 10px -2px rgba(0,0,0,.18),inset 0 .5px 0 var(--rim);transition:transform .5s cubic-bezier(.3,1.35,.5,1)}
-.seg[data-d=cr] .thumb{transform:translateX(100%)}
+.seg.sm button{min-height:34px}
+.thumb{position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:999px;background:var(--thumb);box-shadow:0 3px 10px -2px rgba(0,0,0,.18),inset 0 .5px 0 var(--rim);translate:calc(var(--i,0) * 100%) 0;transition:translate .55s cubic-bezier(.3,1.3,.45,1),scale .4s cubic-bezier(.3,1.6,.5,1),background .25s,box-shadow .25s}
+.seg.drag .thumb{transition:scale .12s,background .25s,box-shadow .25s}
+.seg.lift .thumb{scale:1.08 1.2;background:var(--gfill);-webkit-backdrop-filter:blur(1.5px) saturate(1.9) brightness(1.08);backdrop-filter:blur(1.5px) saturate(1.9) brightness(1.08);box-shadow:inset 0 0 0 .5px var(--gedge),inset 0 1.5px 1px var(--gglow),inset 0 -7px 10px -7px var(--gglow),0 10px 24px -8px rgba(0,0,0,.3)}
+.seg.lift button.near{scale:1.08}
 
 /* layout */
 .body{display:grid;gap:14px;padding:4px 14px 14px}
@@ -117,7 +126,7 @@ input::placeholder{color:var(--ink3)}
 @keyframes rd{from{transform:translateY(-.5em);opacity:0}}
 .err{display:block;margin-top:6px;font-size:13px;line-height:1.3;color:var(--err)}
 .err:empty{display:none}
-.swap{position:absolute;left:50%;top:50%;translate:-50% -50%;z-index:2;width:48px;height:48px;border:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;background:var(--swapbg);box-shadow:0 8px 20px -6px var(--sh),0 1px 2px rgba(0,0,0,.1);transition:background .2s,transform .2s}
+.swap{position:absolute;left:50%;top:50%;translate:-50% -50%;z-index:2;width:48px;height:48px;border:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;background:var(--swapbg);box-shadow:0 8px 20px -6px var(--sh),0 1px 2px rgba(0,0,0,.1);transition:background .2s,scale .45s cubic-bezier(.3,1.7,.5,1)}
 .swap svg{transition:transform .6s cubic-bezier(.3,1.4,.5,1)}
 
 /* route */
@@ -151,17 +160,26 @@ input::placeholder{color:var(--ink3)}
 .fv input{width:3.2em;min-height:44px;border:0;padding:0;background:none;outline:none;text-align:right;font-size:26px;font-weight:300;font-variant-numeric:tabular-nums}
 .fv span{font-size:20px;color:var(--ink2)}
 .note{font-size:13px;color:var(--ink2)}
-input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:32px;margin:6px 0 4px;background:none;cursor:pointer;--p:0%}
+.slider{position:relative;margin:6px 0 4px;--k:0}
+input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:32px;margin:0;background:none;cursor:pointer;--p:0%}
 input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:linear-gradient(90deg,var(--acc) var(--p),var(--track) var(--p))}
 input[type=range]::-moz-range-track{height:6px;border-radius:6px;background:linear-gradient(90deg,var(--acc) var(--p),var(--track) var(--p))}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-11px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.25),inset 0 0 0 .5px rgba(0,0,0,.08);transition:transform .2s,background .2s}
-input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.25)}
-input[type=range]:active::-webkit-slider-thumb{transform:scale(1.18);background:rgba(255,255,255,.72)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-11px;border-radius:50%;background:transparent;box-shadow:none}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radius:50%;background:transparent;box-shadow:none}
+.knob{position:absolute;top:50%;left:calc((100% - 28px) * var(--k));width:28px;height:28px;margin-top:-14px;border-radius:999px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.25),inset 0 0 0 .5px rgba(0,0,0,.08);pointer-events:none;transition:left .3s cubic-bezier(.3,1.3,.5,1),scale .4s cubic-bezier(.3,1.6,.5,1),background .2s,box-shadow .2s}
+.slider.lift .knob{scale:1.75 1.3;transition:scale .3s cubic-bezier(.3,1.6,.5,1),background .2s,box-shadow .2s;background:var(--gfill);-webkit-backdrop-filter:blur(1px) saturate(2) brightness(1.1);backdrop-filter:blur(1px) saturate(2) brightness(1.1);box-shadow:inset 0 0 0 .5px var(--gedge),inset 0 1.5px 1px var(--gglow),inset 0 -6px 8px -6px var(--gglow),0 6px 16px -4px rgba(0,0,0,.3)}
+/* источник курса в режиме «Авто» */
+.src{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 2px 0 8px;font-size:13px;line-height:1.3;color:var(--ink2)}
+.src[hidden]{display:none}
+.src.bad{color:var(--err)}
+.spin svg{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.rate.ro{cursor:default}
 button:focus-visible,input[type=range]:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 
 @media(min-width:900px){.body{grid-template-columns:300px minmax(0,1fr);grid-template-areas:"side conv";padding:4px 16px 16px}.side{grid-area:side}.conv{grid-area:conv}}
-@media(min-width:560px) and (max-width:899px){.side{grid-template-columns:1fr 1fr}.side h2,.fee{grid-column:1/-1}}
-@media(max-width:720px){.bar{grid-template-columns:minmax(0,1fr) auto;padding:12px 12px 10px 16px}.seg{grid-column:1/-1;order:3}.pill span{display:none}.pill{width:44px;padding:0}}
+@media(min-width:560px) and (max-width:899px){.side{grid-template-columns:1fr 1fr}.side h2,.fee,#mode,.src{grid-column:1/-1}}
+@media(max-width:720px){.bar{grid-template-columns:minmax(0,1fr) auto;padding:12px 12px 10px 16px}.bar .seg{grid-column:1/-1;order:3}.pill span{display:none}.pill{width:44px;padding:0}}
 @media(max-width:520px){.app{gap:12px}.body{padding:2px 10px 10px}.amt{padding:14px 16px 16px}.route{padding:14px 12px 12px}.steps{gap:6px}.steps>.ico{width:28px;height:28px;font-size:15px}.mid{gap:8px;padding:4px 12px 4px 4px}.mid .ico{width:28px;height:28px;font-size:15px}.facts{gap:10px 20px}.side{padding:10px}}
 @media(max-width:420px){
 .steps{grid-template-columns:auto minmax(14px,1fr) auto minmax(14px,1fr) auto;row-gap:6px}
@@ -253,6 +271,11 @@ html.tg,.tg body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-siz
 
     <aside class="side gl" aria-label="Курсы и комиссия">
       <h2>Курсы</h2>
+      <div class="seg sm" id="mode" role="radiogroup" aria-label="Откуда брать курсы">
+        <span class="thumb"></span>
+        <button type="button" role="radio" data-m="manual" id="m-manual">Вручную</button>
+        <button type="button" role="radio" data-m="auto" id="m-auto">Авто</button>
+      </div>
       <label class="card gl rate" id="cA" for="a">
         <span class="row"><span class="pn"><span class="duo"><b class="ico usd">$</b><b class="ico rub">₽</b></span><strong>USD/RUB</strong></span><span class="lab">₽ за 1 $</span></span>
         <input id="a" aria-label="Курс USD/RUB, рублей за 1 доллар" inputmode="decimal" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="0" aria-describedby="eA">
@@ -263,9 +286,10 @@ html.tg,.tg body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-siz
         <input id="b" aria-label="Курс USD/CNY, юаней за 1 доллар" inputmode="decimal" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="0" aria-describedby="eB">
         <span class="err" id="eB" aria-live="polite"></span>
       </label>
+      <div class="src" id="src" hidden><span id="srcT" aria-live="polite"></span><button class="ib gl" id="refresh" type="button" aria-label="Обновить курс"><svg class="i" viewBox="0 0 24 24"><path d="M21 4v6h-6"/><path d="M18.9 15a8 8 0 1 1-1.9-8.6L21 10"/></svg></button></div>
       <div class="card gl fee" id="cF">
         <div class="row"><label for="fee">Комиссия</label><span class="fv"><input id="fee" aria-label="Комиссия, процентов" inputmode="decimal" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="0" aria-describedby="eF"><span>%</span></span></div>
-        <input type="range" id="feeR" min="0" max="5" step="0.1" aria-label="Комиссия, от 0 до 5 %">
+        <div class="slider" id="feeS"><input type="range" id="feeR" min="0" max="5" step="0.1" aria-label="Комиссия, от 0 до 5 %"><span class="knob" aria-hidden="true"></span></div>
         <p class="note">Удерживается из отдаваемой суммы до обмена</p>
         <span class="err" id="eF" aria-live="polite"></span>
       </div>
@@ -298,6 +322,8 @@ function initTg(){
   if(inTg||!w||!w.platform||w.platform==='unknown')return;
   tg=w;inTg=true;root.classList.add('tg');noZoom();
   call(()=>tg.ready());call(()=>tg.expand());call(()=>tg.disableVerticalSwipes());
+  /* на телефоне во весь экран: обои под статус-баром, от Telegram остаются только кнопки × и ••• */
+  if(/^(ios|android)$/.test(tg.platform)&&tg.isVersionAtLeast&&tg.isVersionAtLeast('8.0'))call(()=>tg.requestFullscreen());
   call(()=>tg.onEvent('themeChanged',render));
   render();
 }
@@ -399,13 +425,56 @@ const TI={
   dark:'<svg class="i" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>'};
 const TN={auto:'Тема: как в системе',light:'Тема: светлая',dark:'Тема: тёмная'};
 
-const D={a:'88,50',b:'6,55',fee:'0',amt:grp('100000'),side:'from',dir:'rc',theme:'auto'};
+const D={a:'88,50',b:'6,55',fee:'0',amt:grp('100000'),side:'from',dir:'rc',theme:'auto',mode:'manual'};
 let s={...D};
 const okNum=v=>/^-?[\d\s\u202f\u00a0]*,?\d*$/.test(v);
 try{const v=JSON.parse(localStorage.getItem(K)||'{}');for(const k in D)if(typeof v[k]==='string'&&(!/^(a|b|fee|amt)$/.test(k)||okNum(v[k])))s[k]=v[k]}catch(x){}
 s.a=clean(s.a);s.b=clean(s.b);s.fee=clean(s.fee);s.amt=clean(s.amt,true);
-if(s.side!=='to')s.side='from';if(s.dir!=='cr')s.dir='rc';if(!/^(light|dark)$/.test(s.theme))s.theme='auto';
+if(s.side!=='to')s.side='from';if(s.dir!=='cr')s.dir='rc';if(!/^(light|dark)$/.test(s.theme))s.theme='auto';if(s.mode!=='auto')s.mode='manual';
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(s))}catch(x){}};
+
+/* курсы «Авто»: ЦБ РФ (USD/CNY через кросс-курс ЦБ), запасной источник open.er-api.com;
+   последний загруженный курс хранится, чтобы работать без сети */
+const RK='currency-calc-rates', dec=v=>typeof v==='string'&&/^\d+(\.\d+)?$/.test(v)&&+v>0;
+let auto=null, autoState='idle';
+try{const v=JSON.parse(localStorage.getItem(RK)||'null');
+  if(v&&typeof v.at==='number'&&dec(v.a)&&(v.src==='cbr'?dec(v.an)&&dec(v.r)&&dec(v.rn):v.src==='er'&&dec(v.b)))auto=v}catch(x){}
+const dstr=x=>{const t=String(x);return dec(t)?t:null};
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+async function getJSON(url){
+  const c=window.AbortController?new AbortController():null, t=setTimeout(()=>{if(c)c.abort()},8000);
+  try{const r=await fetch(url,{cache:'no-store',signal:c?c.signal:undefined});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}
+  finally{clearTimeout(t)}
+}
+async function fetchRates(){
+  try{
+    const d=await getJSON('https://www.cbr-xml-daily.ru/daily_json.js'), V=(d&&d.Valute)||{}, U=V.USD||{}, Y=V.CNY||{};
+    const v={src:'cbr',a:dstr(U.Value),an:dstr(U.Nominal),r:dstr(Y.Value),rn:dstr(Y.Nominal),date:String(d.Date||'').slice(0,10)};
+    if(v.a&&v.an&&v.r&&v.rn)return v;
+  }catch(e){}
+  const d=await getJSON('https://open.er-api.com/v6/latest/USD'), R=(d&&d.rates)||{}, ts=d&&d.time_last_update_unix;
+  const v={src:'er',a:dstr(R.RUB),b:dstr(R.CNY),date:typeof ts==='number'?ymd(new Date(ts*1000)):''};
+  if(d&&d.result==='success'&&v.a&&v.b)return v;
+  throw new Error('format');
+}
+async function loadRates(force){
+  if(autoState==='loading')return;
+  if(!force&&auto&&Date.now()-auto.at<30*60e3){autoState='ok';render();return}
+  autoState='loading';render();
+  try{auto=Object.assign(await fetchRates(),{at:Date.now()});try{localStorage.setItem(RK,JSON.stringify(auto))}catch(x){}autoState='ok'}
+  catch(e){autoState='error'}
+  render();
+}
+function autoQ(){
+  if(!auto)return null;
+  const A=div(num(auto.a).q,num(auto.an||'1').q);
+  const B=auto.src==='cbr'?div(A,div(num(auto.r).q,num(auto.rn||'1').q)):num(auto.b).q;
+  return A.n>0n&&B.n>0n?{A,B}:null;
+}
+const MON=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const dateRu=v=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(v||'');return m?(+m[3])+' '+MON[m[2]-1]:''};
+const segTo=(el,i)=>{el.style.setProperty('--i',i);el.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-checked',String(j===i)))};
+const pulse=el=>{el.classList.add('lift');clearTimeout(el._p);el._p=setTimeout(()=>el.classList.remove('lift'),420)};
 
 const setVal=(e,v)=>{if(document.activeElement!==e&&e.value!==v)e.value=v};
 const html=(id,v)=>{const e=$(id);if(e.dataset.h!==v){e.dataset.h=v;e.innerHTML=v}};
@@ -415,15 +484,23 @@ const rateErr=r=>r.bad?'Введите число':r.neg?'Курс не може
 
 function render(){
   const rc=s.dir==='rc', fk=rc?'RUB':'CNY', tk=rc?'CNY':'RUB';
-  const A=num(s.a), B=num(s.b), F=num(s.fee), X=num(s.amt);
-  const ea=rateErr(A), eb=rateErr(B);
+  const am=s.mode==='auto';
+  let A,B,ea,eb,ta,tbx;
+  if(am){
+    const q=autoQ();
+    if(q){A=q.A;B=q.B;ea=eb='';ta=fmt(A,4);tbx=fmt(B,4)}
+    else{A=B=ONE;ea=eb='нет курса';ta=tbx=''}
+  }else{
+    const PA=num(s.a),PB=num(s.b);A=PA.q;B=PB.q;ea=rateErr(PA);eb=rateErr(PB);ta=pr(s.a);tbx=pr(s.b);
+  }
+  const F=num(s.fee), X=num(s.amt);
   const ef=F.bad?'Введите число':F.neg?'Комиссия не может быть отрицательной':cmp(F.q,HUND)>=0?'Комиссия должна быть меньше 100 %':'';
   const ex=X.bad?'Введите число':X.neg?'Сумма не может быть отрицательной':'';
   const flag=(id,card,m)=>{text(id,m);$(card).classList.toggle('bad',!!m)};
-  flag('eA','cA',ea);flag('eB','cB',eb);flag('eF','cF',ef);
+  flag('eA','cA',am?'':ea);flag('eB','cB',am?'':eb);flag('eF','cF',ef);
   flag('eFrom','cFrom',s.side==='from'?ex:'');flag('eTo','cTo',s.side==='to'?ex:'');
 
-  const ok=!ea&&!eb&&!ef&&!ex, rF=rc?A.q:B.q, rT=rc?B.q:A.q;
+  const ok=!ea&&!eb&&!ef&&!ex, rF=rc?A:B, rT=rc?B:A;
   let S,T,U,N;
   if(ok){
     const keep=sub(ONE,div(F.q,HUND));
@@ -437,26 +514,35 @@ function render(){
   roll($('rFrom'),vF);roll($('rTo'),vT);
   html('kFrom',chip(fk));html('kTo',chip(tk));
 
-  const seg=$('seg');seg.dataset.d=s.dir;
-  for(const b of seg.querySelectorAll('button'))b.setAttribute('aria-checked',String(b.dataset.d===s.dir));
+  $('seg').dataset.d=s.dir;segTo($('seg'),rc?0:1);segTo($('mode'),am?1:0);
 
   const n1=$('n1'),n2=$('n2');
   n1.className='ico '+C[fk].c;n1.textContent=C[fk].g;n2.className='ico '+C[tk].c;n2.textContent=C[tk].g;
-  text('op1','÷ '+((rc?ea:eb)?dash:pr(rc?s.a:s.b)));
-  text('op2','× '+((rc?eb:ea)?dash:pr(rc?s.b:s.a)));
+  text('op1','÷ '+((rc?ea:eb)?dash:(rc?ta:tbx)));
+  text('op2','× '+((rc?eb:ea)?dash:(rc?tbx:ta)));
   text('opf',!ef&&!F.zero?'−'+pr(s.fee)+' %':'');
   roll($('usd'),ok?fmt(U):dash);
 
-  text('fx',!ea&&!eb?'1 ¥ = '+fmt(div(A.q,B.q),4)+' ₽':dash);
+  text('fx',!ea&&!eb?'1 ¥ = '+fmt(div(A,B),4)+' ₽':dash);
   text('ff',ok?(F.zero?'нет':fmt(sub(S,N))+' '+C[fk].g):dash);
   const eff=ok&&!F.zero&&S.n>0n&&T.n>0n;
   $('effW').hidden=!eff;
   if(eff)text('fe','1 ¥ = '+fmt(rc?div(S,T):div(T,S),4)+' ₽');
 
-  setVal(inp.a,s.a);setVal(inp.b,s.b);setVal(inp.fee,s.fee);
+  inp.a.readOnly=inp.b.readOnly=am;$('cA').classList.toggle('ro',am);$('cB').classList.toggle('ro',am);
+  setVal(inp.a,am?ta:s.a);setVal(inp.b,am?tbx:s.b);setVal(inp.fee,s.fee);
+  const src=$('src');src.hidden=!am;
+  if(am){
+    let t;
+    if(auto){
+      t=(auto.src==='cbr'?'Курс ЦБ РФ':'Рыночный курс')+(auto.date?' на '+dateRu(auto.date):'');
+      if(autoState==='loading')t+=' · обновляем…';else if(autoState==='error')t+=' · не удалось обновить';
+    }else t=autoState==='error'?'Не удалось загрузить курс. Проверьте интернет':'Загружаем курс…';
+    text('srcT',t);src.classList.toggle('bad',autoState==='error'&&!auto);$('refresh').classList.toggle('spin',autoState==='loading');
+  }
   const fv=Math.min(5,Math.max(0,fl(s.fee)));
   setVal(inp.feeR,String(fv));
-  inp.feeR.style.setProperty('--p',(fv/5*100)+'%');
+  inp.feeR.style.setProperty('--p',(fv/5*100)+'%');$('feeS').style.setProperty('--k',String(fv/5));
 
   root.dataset.theme=s.theme==='auto'?sys():s.theme;
   tgColors();
@@ -471,7 +557,7 @@ function flip(){
   s.dir=s.dir==='rc'?'cr':'rc';
   s.side=s.side==='from'?'to':'from';
   $('swapI').style.transform='rotate('+(++spin*180)+'deg)';
-  hap('sel');
+  pulse($('seg'));hap('sel');
   render();
 }
 
@@ -492,7 +578,59 @@ inp.feeR.addEventListener('input',()=>{s.fee=inp.feeR.value.replace('.',',');ren
 $('seg').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b&&b.dataset.d!==s.dir)flip()});
 $('seg').addEventListener('keydown',ev=>{if(ev.key==='ArrowLeft'||ev.key==='ArrowRight'){ev.preventDefault();flip();$('d-'+s.dir).focus()}});
 $('swap').addEventListener('click',flip);
-$('reset').addEventListener('click',()=>{s={...D,theme:s.theme};hap('medium');render()});
+$('reset').addEventListener('click',()=>{s={...D,theme:s.theme,mode:s.mode};hap('medium');render()});
+const setMode=m=>{if(m===s.mode)return;s.mode=m;hap('sel');render();if(m==='auto')loadRates(false)};
+$('mode').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)setMode(b.dataset.m)});
+$('mode').addEventListener('keydown',ev=>{if(ev.key==='ArrowLeft'||ev.key==='ArrowRight'){ev.preventDefault();setMode(s.mode==='auto'?'manual':'auto');$('m-'+s.mode).focus()}});
+$('refresh').addEventListener('click',()=>{hap('light');loadRates(true)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&s.mode==='auto')loadRates(false)});
+
+/* жидкое стекло: ползунок сегмента можно тащить пальцем; при нажатии он «поднимается» линзой,
+   тянется от скорости и пружинит к ближайшему варианту */
+function glassSeg(el,get,set){
+  const th=el.querySelector('.thumb'), btns=[...el.querySelectorAll('button')];
+  let d=null, t;
+  el.addEventListener('pointerdown',e=>{
+    if(e.button>0)return;
+    const b=e.target.closest('button');if(!b)return;
+    const w=th.offsetWidth, i=get();
+    d={id:e.pointerId,x0:e.clientX,p0:i*w,pos:i*w,w,max:w*(btns.length-1),moved:false,x:e.clientX,tm:performance.now(),v:0,tap:btns.indexOf(b)};
+    clearTimeout(t);clearTimeout(el._p);el.classList.add('lift');
+    try{el.setPointerCapture(e.pointerId)}catch(x){}
+  });
+  el.addEventListener('pointermove',e=>{
+    if(!d||e.pointerId!==d.id)return;
+    const dx=e.clientX-d.x0;
+    if(!d.moved){if(Math.abs(dx)<6)return;d.moved=true;el.classList.add('drag')}
+    const now=performance.now();d.v=(e.clientX-d.x)/Math.max(8,now-d.tm);d.x=e.clientX;d.tm=now;
+    const raw=d.p0+dx;d.pos=Math.min(d.max,Math.max(0,raw));
+    const st=Math.min(.25,Math.abs(d.v)*.18);
+    th.style.translate=(d.pos+(raw-d.pos)*.25)+'px 0';
+    th.style.scale=(1.1+st)+' '+(1.2-st*.5);
+    const n=Math.round(d.pos/d.w);btns.forEach((b,j)=>b.classList.toggle('near',j===n));
+  });
+  const end=(e,ok)=>{
+    if(!d||e.pointerId!==d.id)return;
+    const i=d.moved?Math.round(d.pos/d.w):d.tap;
+    d=null;el.classList.remove('drag');th.style.translate='';th.style.scale='';
+    btns.forEach(b=>b.classList.remove('near'));
+    if(ok)set(i);
+    t=setTimeout(()=>el.classList.remove('lift'),280);
+  };
+  el.addEventListener('pointerup',e=>end(e,true));el.addEventListener('pointercancel',e=>end(e,false));
+}
+glassSeg($('seg'),()=>s.dir==='rc'?0:1,i=>{if(i!==(s.dir==='rc'?0:1))flip()});
+glassSeg($('mode'),()=>s.mode==='auto'?1:0,i=>setMode(i?'auto':'manual'));
+
+/* ручка комиссии становится стеклянной капсулой, пока её тянут */
+inp.feeR.addEventListener('pointerdown',()=>$('feeS').classList.add('lift'));
+for(const t of ['pointerup','pointercancel'])addEventListener(t,()=>$('feeS').classList.remove('lift'));
+
+/* кнопки: стекло подрастает и светится там, где коснулись */
+for(const b of document.querySelectorAll('.ib,.pill,.swap')){
+  b.addEventListener('pointerdown',e=>{const r=b.getBoundingClientRect();b.style.setProperty('--gx',(e.clientX-r.left)+'px');b.style.setProperty('--gy',(e.clientY-r.top)+'px');b.classList.add('press')});
+  for(const t of ['pointerup','pointerleave','pointercancel'])b.addEventListener(t,()=>b.classList.remove('press'));
+}
 $('theme').addEventListener('click',()=>{s.theme={auto:'light',light:'dark',dark:'auto'}[s.theme];hap('light');render()});
 if(dmq)call(()=>dmq.addEventListener('change',render));
 
@@ -519,6 +657,7 @@ wallSize();addEventListener('resize',wallSize);
 const ro=new ResizeObserver(fitAll);
 ro.observe($('nFrom'));ro.observe($('nTo'));
 render();
+if(s.mode==='auto')loadRates(false);
 if(document.fonts)document.fonts.ready.then(fitAll);
 if(root.classList.contains('tg'))noZoom();
 if(window.Telegram&&window.Telegram.WebApp)initTg();
