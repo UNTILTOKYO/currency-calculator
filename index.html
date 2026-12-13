@@ -49,6 +49,7 @@
 html,body{height:100%}
 body{margin:0;background:var(--s2);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
 button,input{font:inherit;color:inherit}
+button{touch-action:manipulation}
 h1,h2,p{margin:0}
 .wall{position:fixed;inset:0;width:100%;height:100%;z-index:-1;display:block}
 main{min-height:100%;display:grid;place-items:center;padding:clamp(10px,4vw,56px) clamp(10px,3vw,48px)}
@@ -123,7 +124,7 @@ input::placeholder{color:var(--ink3)}
 .route{border-radius:22px;background:var(--card2);padding:16px 18px 14px}
 .steps{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr) auto;align-items:center;gap:10px}
 .op{display:grid;grid-template-rows:auto 2px auto;justify-items:center;gap:6px;font-size:13px;line-height:1.15;color:var(--ink2);text-align:center}
-.op span,.op small{font-size:13px;min-height:1.15em;font-variant-numeric:tabular-nums}
+.op span,.op small{font-size:13px;min-height:1.15em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .op i{position:relative;width:100%;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--ink3),var(--acc))}
 .op i::after{content:"";position:absolute;right:0;top:50%;width:7px;height:7px;border:solid var(--acc);border-width:2px 2px 0 0;transform:translateY(-50%) rotate(45deg)}
 .mid{display:flex;align-items:center;gap:10px;padding:6px 16px 6px 6px;border-radius:999px;background:var(--card);box-shadow:0 6px 18px -10px var(--sh)}
@@ -162,6 +163,14 @@ button:focus-visible,input[type=range]:focus-visible{outline:2px solid var(--acc
 @media(min-width:560px) and (max-width:899px){.side{grid-template-columns:1fr 1fr}.side h2,.fee{grid-column:1/-1}}
 @media(max-width:720px){.bar{grid-template-columns:minmax(0,1fr) auto;padding:12px 12px 10px 16px}.seg{grid-column:1/-1;order:3}.pill span{display:none}.pill{width:44px;padding:0}}
 @media(max-width:520px){.app{gap:12px}.body{padding:2px 10px 10px}.amt{padding:14px 16px 16px}.route{padding:14px 12px 12px}.steps{gap:6px}.steps>.ico{width:28px;height:28px;font-size:15px}.mid{gap:8px;padding:4px 12px 4px 4px}.mid .ico{width:28px;height:28px;font-size:15px}.facts{gap:10px 20px}.side{padding:10px}}
+@media(max-width:420px){
+.steps{grid-template-columns:auto minmax(14px,1fr) auto minmax(14px,1fr) auto;row-gap:6px}
+.op{display:contents}
+.steps>.ico:first-child{grid-area:1/1}.op.l i{grid-area:1/2}.mid{grid-area:1/3}.op.r i{grid-area:1/4}.steps>.ico:last-child{grid-area:1/5}
+.op.l span{grid-area:2/1/3/3;justify-self:start}.op.l small{grid-area:3/1/4/3;justify-self:start}
+.op.r span{grid-area:2/4/3/6;justify-self:end}.op.r small{display:none}
+.op small:empty{display:none}
+}
 /* внутри Telegram: без «светофора», с учётом вырезов и шапки клиента */
 .tg main{place-items:start center;padding:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px) + 10px) calc(var(--tg-safe-area-inset-right,0px) + 10px) calc(var(--tg-safe-area-inset-bottom,0px) + var(--tg-content-safe-area-inset-bottom,0px) + 10px) calc(var(--tg-safe-area-inset-left,0px) + 10px)}
 .tg .lights{display:none}
@@ -215,13 +224,13 @@ html.tg,.tg body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-siz
       <div class="pair">
         <div class="card gl amt" id="cFrom">
           <div class="row"><span class="cur" id="kFrom"></span><span class="lab">Отдаёте</span></div>
-          <div class="num" id="nFrom"><input id="from" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="0" aria-label="Сумма, которую отдаёте" aria-describedby="eFrom"><div class="roll" id="rFrom" aria-hidden="true"></div></div>
+          <div class="num" id="nFrom"><input id="from" inputmode="decimal" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="0" aria-label="Сумма, которую отдаёте" aria-describedby="eFrom"><div class="roll" id="rFrom" aria-hidden="true"></div></div>
           <span class="err" id="eFrom" aria-live="polite"></span>
         </div>
         <button class="swap gl" id="swap" type="button" aria-label="Поменять валюты местами"><svg class="i" id="swapI" viewBox="0 0 24 24"><path d="M8 19V5M4.5 8.5 8 5l3.5 3.5M16 5v14M12.5 15.5 16 19l3.5-3.5"/></svg></button>
         <div class="card gl amt" id="cTo">
           <div class="row"><span class="cur" id="kTo"></span><span class="lab">Получаете</span></div>
-          <div class="num" id="nTo"><input id="to" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="0" aria-label="Сумма, которую получаете" aria-describedby="eTo"><div class="roll" id="rTo" aria-hidden="true"></div></div>
+          <div class="num" id="nTo"><input id="to" inputmode="decimal" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="0" aria-label="Сумма, которую получаете" aria-describedby="eTo"><div class="roll" id="rTo" aria-hidden="true"></div></div>
           <span class="err" id="eTo" aria-live="polite"></span>
         </div>
       </div>
@@ -229,9 +238,9 @@ html.tg,.tg body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-siz
       <div class="route gl" aria-label="Маршрут конвертации">
         <div class="steps">
           <b class="ico" id="n1"></b>
-          <div class="op"><span id="op1"></span><i></i><small id="opf"></small></div>
+          <div class="op l"><span id="op1"></span><i></i><small id="opf"></small></div>
           <div class="mid gl"><b class="ico usd">$</b><div><span class="usd-v" id="usd"></span><small>в долларах</small></div></div>
-          <div class="op"><span id="op2"></span><i></i><small></small></div>
+          <div class="op r"><span id="op2"></span><i></i><small></small></div>
           <b class="ico" id="n2"></b>
         </div>
         <div class="facts">
@@ -246,16 +255,16 @@ html.tg,.tg body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-siz
       <h2>Курсы</h2>
       <label class="card gl rate" id="cA" for="a">
         <span class="row"><span class="pn"><span class="duo"><b class="ico usd">$</b><b class="ico rub">₽</b></span><strong>USD/RUB</strong></span><span class="lab">₽ за 1 $</span></span>
-        <input id="a" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="0" aria-describedby="eA">
+        <input id="a" aria-label="Курс USD/RUB, рублей за 1 доллар" inputmode="decimal" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="0" aria-describedby="eA">
         <span class="err" id="eA" aria-live="polite"></span>
       </label>
       <label class="card gl rate" id="cB" for="b">
         <span class="row"><span class="pn"><span class="duo"><b class="ico usd">$</b><b class="ico cny">¥</b></span><strong>USD/CNY</strong></span><span class="lab">¥ за 1 $</span></span>
-        <input id="b" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="0" aria-describedby="eB">
+        <input id="b" aria-label="Курс USD/CNY, юаней за 1 доллар" inputmode="decimal" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="0" aria-describedby="eB">
         <span class="err" id="eB" aria-live="polite"></span>
       </label>
       <div class="card gl fee" id="cF">
-        <div class="row"><label for="fee">Комиссия</label><span class="fv"><input id="fee" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="0" aria-describedby="eF"><span>%</span></span></div>
+        <div class="row"><label for="fee">Комиссия</label><span class="fv"><input id="fee" aria-label="Комиссия, процентов" inputmode="decimal" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="0" aria-describedby="eF"><span>%</span></span></div>
         <input type="range" id="feeR" min="0" max="5" step="0.1" aria-label="Комиссия, от 0 до 5 %">
         <p class="note">Удерживается из отдаваемой суммы до обмена</p>
         <span class="err" id="eF" aria-live="polite"></span>
@@ -367,11 +376,17 @@ function fit(box,str){
   const cs=getComputedStyle(box), max=parseFloat(cs.fontSize);
   cx.font='300 '+max+'px '+cs.fontFamily;
   const w=cx.measureText(str||'0').width;
-  const fs=w>0?Math.max(22,Math.min(max,max*(box.clientWidth-2)/w)):max;
+  const fs=w>0?Math.max(16,Math.min(max,max*(box.clientWidth-2)/w)):max;
   box.style.setProperty('--fs',fs.toFixed(1)+'px');
 }
 const inp={from:$('from'),to:$('to'),a:$('a'),b:$('b'),fee:$('fee'),feeR:$('feeR')};
+function fitUsd(){
+  const u=$('usd'),st=u.closest('.steps');
+  u.style.fontSize='';let fs=parseFloat(getComputedStyle(u).fontSize);
+  while(st.scrollWidth>st.clientWidth+1&&fs>13){fs-=1;u.style.fontSize=fs+'px'}
+}
 function fitAll(){
+  fitUsd();
   fit($('nFrom'),document.activeElement===inp.from?inp.from.value:$('rFrom').dataset.v);
   fit($('nTo'),document.activeElement===inp.to?inp.to.value:$('rTo').dataset.v);
 }
@@ -386,13 +401,15 @@ const TN={auto:'Тема: как в системе',light:'Тема: светл�
 
 const D={a:'88,50',b:'6,55',fee:'0',amt:grp('100000'),side:'from',dir:'rc',theme:'auto'};
 let s={...D};
-try{const v=JSON.parse(localStorage.getItem(K)||'{}');for(const k in D)if(typeof v[k]==='string')s[k]=v[k]}catch(x){}
+const okNum=v=>/^-?[\d\s\u202f\u00a0]*,?\d*$/.test(v);
+try{const v=JSON.parse(localStorage.getItem(K)||'{}');for(const k in D)if(typeof v[k]==='string'&&(!/^(a|b|fee|amt)$/.test(k)||okNum(v[k])))s[k]=v[k]}catch(x){}
 s.a=clean(s.a);s.b=clean(s.b);s.fee=clean(s.fee);s.amt=clean(s.amt,true);
 if(s.side!=='to')s.side='from';if(s.dir!=='cr')s.dir='rc';if(!/^(light|dark)$/.test(s.theme))s.theme='auto';
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(s))}catch(x){}};
 
 const setVal=(e,v)=>{if(document.activeElement!==e&&e.value!==v)e.value=v};
 const html=(id,v)=>{const e=$(id);if(e.dataset.h!==v){e.dataset.h=v;e.innerHTML=v}};
+const pr=v=>v.replace(/,$/,'');
 const text=(id,v)=>{const e=$(id);if(e.textContent!==v)e.textContent=v};
 const rateErr=r=>r.bad?'Введите число':r.neg?'Курс не может быть отрицательным':r.empty?'Введите курс':r.zero?'Курс не может быть нулём: на ноль делить нельзя':'';
 
@@ -425,9 +442,9 @@ function render(){
 
   const n1=$('n1'),n2=$('n2');
   n1.className='ico '+C[fk].c;n1.textContent=C[fk].g;n2.className='ico '+C[tk].c;n2.textContent=C[tk].g;
-  text('op1','÷ '+((rc?ea:eb)?dash:(rc?s.a:s.b)));
-  text('op2','× '+((rc?eb:ea)?dash:(rc?s.b:s.a)));
-  text('opf',!ef&&!F.zero?'−'+s.fee+' %':'');
+  text('op1','÷ '+((rc?ea:eb)?dash:pr(rc?s.a:s.b)));
+  text('op2','× '+((rc?eb:ea)?dash:pr(rc?s.b:s.a)));
+  text('opf',!ef&&!F.zero?'−'+pr(s.fee)+' %':'');
   roll($('usd'),ok?fmt(U):dash);
 
   text('fx',!ea&&!eb?'1 ¥ = '+fmt(div(A.q,B.q),4)+' ₽':dash);
@@ -478,6 +495,16 @@ $('swap').addEventListener('click',flip);
 $('reset').addEventListener('click',()=>{s={...D,theme:s.theme};hap('medium');render()});
 $('theme').addEventListener('click',()=>{s.theme={auto:'light',light:'dark',dark:'auto'}[s.theme];hap('light');render()});
 if(dmq)call(()=>dmq.addEventListener('change',render));
+
+/* iOS: у цифровой клавиатуры нет кнопки «Готово», а тап мимо поля фокус не снимает,
+   поэтому любой тап вне текстового поля (и вне подписи, которая его фокусирует) убирает клавиатуру */
+document.addEventListener('pointerdown',e=>{
+  const a=document.activeElement;
+  if(!a||!a.matches||!a.matches('input:not([type=range])'))return;
+  if(e.target.closest&&e.target.closest('input:not([type=range]),label'))return;
+  a.blur();
+  if(inTg)call(()=>tg.hideKeyboard());
+},true);
 
 const ro=new ResizeObserver(fitAll);
 ro.observe($('nFrom'));ro.observe($('nTo'));
