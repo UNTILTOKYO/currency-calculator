@@ -14,6 +14,8 @@
     var q=new URLSearchParams(location.hash.slice(1)),p=q.get('tgWebAppThemeParams');
     if(q.get('tgWebAppPlatform')||p){
       r.className+=' tg';
+      var v=document.querySelector('meta[name=viewport]');
+      if(v)v.setAttribute('content','width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no');
       var c=p?(JSON.parse(p).bg_color||'').replace('#',''):'';
       if(c.length===6){var n=parseInt(c,16);g=(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255<.5?'dark':'light'}
     }
@@ -163,6 +165,7 @@ button:focus-visible,input[type=range]:focus-visible{outline:2px solid var(--acc
 /* внутри Telegram: без «светофора», с учётом вырезов и шапки клиента */
 .tg main{place-items:start center;padding:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px) + 10px) calc(var(--tg-safe-area-inset-right,0px) + 10px) calc(var(--tg-safe-area-inset-bottom,0px) + var(--tg-content-safe-area-inset-bottom,0px) + 10px) calc(var(--tg-safe-area-inset-left,0px) + 10px)}
 .tg .lights{display:none}
+html.tg,.tg body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media(prefers-reduced-transparency:reduce){.win{background:var(--winSolid);-webkit-backdrop-filter:none;backdrop-filter:none}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.win{background:var(--winOpaque)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -284,10 +287,22 @@ function tgColors(){
 function initTg(){
   const w=window.Telegram&&window.Telegram.WebApp;
   if(inTg||!w||!w.platform||w.platform==='unknown')return;
-  tg=w;inTg=true;root.classList.add('tg');
+  tg=w;inTg=true;root.classList.add('tg');noZoom();
   call(()=>tg.ready());call(()=>tg.expand());call(()=>tg.disableVerticalSwipes());
   call(()=>tg.onEvent('themeChanged',render));
   render();
+}
+/* в мини-приложении зум не нужен: щипок, двойной тап, Ctrl+колесо и Ctrl/⌘ +/− */
+let zoomLocked=false;
+function noZoom(){
+  if(zoomLocked)return;zoomLocked=true;
+  const v=document.querySelector('meta[name=viewport]');
+  if(v)v.setAttribute('content','width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no');
+  const stop=e=>e.preventDefault(), np={passive:false};
+  for(const t of ['gesturestart','gesturechange','gestureend'])document.addEventListener(t,stop,np);
+  document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},np);
+  document.addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},np);
+  document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&/^[-+=0]$/.test(e.key))e.preventDefault()});
 }
 const K='currency-calc-glass', G=' ';
 const grp=i=>i.replace(/\B(?=(\d{3})+(?!\d))/g,G);
@@ -468,6 +483,7 @@ const ro=new ResizeObserver(fitAll);
 ro.observe($('nFrom'));ro.observe($('nTo'));
 render();
 if(document.fonts)document.fonts.ready.then(fitAll);
+if(root.classList.contains('tg'))noZoom();
 if(window.Telegram&&window.Telegram.WebApp)initTg();
 else{const sc=$('tgjs');if(sc)sc.addEventListener('load',initTg)}
 }
