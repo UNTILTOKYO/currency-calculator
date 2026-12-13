@@ -5,39 +5,47 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Currency Calculator</title>
 <meta name="claude:search" content="Калькулятор конвертации рублей в юани через доллар США. Вводишь курсы USD/RUB и USD/CNY, сумму в рублях или юанях и комиссию, а результат и промежуточная сумма в долларах пересчитываются сразу; направление меняется одной кнопкой. Окно в стиле macOS с эффектом жидкого стекла на цветных обоях, крупные цифры, светлая и тёмная темы. Currency converter, обменный калькулятор, кросс-курс.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap">
+<script>
+/* тема до первой отрисовки: сохранённая, из Telegram (адрес запуска), от окружения или системная */
+!function(r){
+  var t='',g='',m=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches;
+  r.setAttribute('data-host',r.getAttribute('data-theme')||'');
+  try{
+    var q=new URLSearchParams(location.hash.slice(1)),p=q.get('tgWebAppThemeParams');
+    if(q.get('tgWebAppPlatform')||p){
+      r.className+=' tg';
+      var c=p?(JSON.parse(p).bg_color||'').replace('#',''):'';
+      if(c.length===6){var n=parseInt(c,16);g=(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255<.5?'dark':'light'}
+    }
+  }catch(e){}
+  try{t=JSON.parse(localStorage.getItem('currency-calc-glass')||'{}').theme}catch(e){}
+  r.setAttribute('data-tg',g);
+  r.setAttribute('data-theme',t==='light'||t==='dark'?t:g||r.getAttribute('data-host')||(m?'dark':'light'));
+}(document.documentElement);
+</script>
+<script async id="tgjs" src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root{color-scheme:light dark;
---s1:light-dark(#7fc2ff,#040817);--s2:light-dark(#e6f2ff,#0a1634);
---wa:light-dark(#2f7dff,#0d2566);--wb:light-dark(#8fd8ff,#1c4fb0);
---wc:light-dark(#5fd6d2,#07505c);--wd:light-dark(#3a7cff,#173c98);
---we:light-dark(#ffa982,#5e2424);--wf:light-dark(#ffe0b0,#b8543f);
---glow:light-dark(rgba(255,255,255,.75),rgba(90,130,255,.3));
---sheen:light-dark(rgba(255,255,255,.75),rgba(150,190,255,.28));
---ink:light-dark(#0c0e14,#f3f5fa);
---ink2:light-dark(rgba(12,14,20,.6),rgba(243,245,250,.62));
---ink3:light-dark(rgba(12,14,20,.3),rgba(243,245,250,.3));
---win:light-dark(rgba(244,247,252,.52),rgba(18,22,36,.55));
---side:light-dark(rgba(255,255,255,.34),rgba(255,255,255,.045));
---card:light-dark(rgba(255,255,255,.74),rgba(255,255,255,.075));
---card2:light-dark(rgba(255,255,255,.46),rgba(255,255,255,.045));
---solid:light-dark(#fff,#2a2f40);
---btn:light-dark(rgba(255,255,255,.6),rgba(255,255,255,.09));
---btnh:light-dark(rgba(255,255,255,.88),rgba(255,255,255,.15));
---rim:light-dark(rgba(255,255,255,1),rgba(255,255,255,.3));
---rim2:light-dark(rgba(255,255,255,.35),rgba(255,255,255,.06));
---line:light-dark(rgba(12,14,20,.08),rgba(255,255,255,.08));
---acc:light-dark(#0071e3,#2997ff);
---ring:light-dark(rgba(0,113,227,.3),rgba(41,151,255,.42));
---err:light-dark(#d70015,#ff6b63);
---sh:light-dark(rgba(16,40,96,.3),rgba(0,0,0,.6));
-}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;
+--s1:#7fc2ff;--s2:#e6f2ff;--wa:#2f7dff;--wb:#8fd8ff;--wc:#5fd6d2;--wd:#3a7cff;--we:#ffa982;--wf:#ffe0b0;
+--glow:rgba(255,255,255,.75);--sheen:rgba(255,255,255,.75);
+--ink:#0c0e14;--ink2:rgba(12,14,20,.6);--ink3:rgba(12,14,20,.3);
+--win:rgba(244,247,252,.52);--side:rgba(255,255,255,.34);--card:rgba(255,255,255,.74);--card2:rgba(255,255,255,.46);--solid:#fff;
+--btn:rgba(255,255,255,.6);--btnh:rgba(255,255,255,.88);--rim:#fff;--rim2:rgba(255,255,255,.35);--line:rgba(12,14,20,.08);
+--acc:#0071e3;--ring:rgba(0,113,227,.3);--err:#d70015;--sh:rgba(16,40,96,.3);
+--edge:rgba(0,0,0,.1);--seg:rgba(12,14,20,.07);--thumb:#fff;--swapbg:rgba(255,255,255,.92);--track:rgba(12,14,20,.12);
+--winSolid:#eef2f8;--winOpaque:rgba(244,247,252,.93)}
+:root[data-theme=dark]{color-scheme:dark;
+--s1:#040817;--s2:#0a1634;--wa:#0d2566;--wb:#1c4fb0;--wc:#07505c;--wd:#173c98;--we:#5e2424;--wf:#b8543f;
+--glow:rgba(90,130,255,.3);--sheen:rgba(150,190,255,.28);
+--ink:#f3f5fa;--ink2:rgba(243,245,250,.62);--ink3:rgba(243,245,250,.3);
+--win:rgba(18,22,36,.55);--side:rgba(255,255,255,.045);--card:rgba(255,255,255,.075);--card2:rgba(255,255,255,.045);--solid:#2a2f40;
+--btn:rgba(255,255,255,.09);--btnh:rgba(255,255,255,.15);--rim:rgba(255,255,255,.3);--rim2:rgba(255,255,255,.06);--line:rgba(255,255,255,.08);
+--acc:#2997ff;--ring:rgba(41,151,255,.42);--err:#ff6b63;--sh:rgba(0,0,0,.6);
+--edge:rgba(0,0,0,.7);--seg:rgba(255,255,255,.08);--thumb:rgba(255,255,255,.17);--swapbg:rgba(60,66,88,.92);--track:rgba(255,255,255,.14);
+--winSolid:#151a28;--winOpaque:rgba(18,22,36,.93)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--s2);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+body{margin:0;background:var(--s2);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
 button,input{font:inherit;color:inherit}
 h1,h2,p{margin:0}
 .wall{position:fixed;inset:0;width:100%;height:100%;z-index:-1;display:block}
@@ -50,7 +58,7 @@ background:linear-gradient(160deg,var(--rim),var(--rim2) 28%,transparent 52%,var
 -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
 .win{width:min(1060px,100%);border-radius:30px;background:linear-gradient(180deg,var(--rim2),transparent 140px) var(--win);
 -webkit-backdrop-filter:blur(40px) saturate(1.8);backdrop-filter:blur(40px) saturate(1.8);
-box-shadow:0 50px 100px -40px var(--sh),0 0 0 .5px light-dark(rgba(0,0,0,.1),rgba(0,0,0,.7))}
+box-shadow:0 50px 100px -40px var(--sh),0 0 0 .5px var(--edge)}
 
 /* toolbar */
 .bar{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;padding:14px 16px 12px 20px}
@@ -66,10 +74,10 @@ h1{font-size:16px;font-weight:600;line-height:1.2;letter-spacing:-.01em}
 .ib:hover,.pill:hover,.swap:hover{background:var(--btnh)}
 .ib:active,.pill:active,.swap:active{transform:scale(.94)}
 svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.seg{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:3px;border-radius:999px;background:light-dark(rgba(12,14,20,.07),rgba(255,255,255,.08))}
+.seg{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:3px;border-radius:999px;background:var(--seg)}
 .seg button{position:relative;z-index:1;border:0;background:none;min-height:38px;padding:0 18px;border-radius:999px;font-size:14px;font-weight:500;color:var(--ink2);cursor:pointer;white-space:nowrap}
 .seg button[aria-checked=true]{color:var(--ink)}
-.thumb{position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:999px;background:light-dark(#fff,rgba(255,255,255,.17));box-shadow:0 3px 10px -2px rgba(0,0,0,.18),inset 0 .5px 0 var(--rim);transition:transform .5s cubic-bezier(.3,1.35,.5,1)}
+.thumb{position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:999px;background:var(--thumb);box-shadow:0 3px 10px -2px rgba(0,0,0,.18),inset 0 .5px 0 var(--rim);transition:transform .5s cubic-bezier(.3,1.35,.5,1)}
 .seg[data-d=cr] .thumb{transform:translateX(100%)}
 
 /* layout */
@@ -106,7 +114,7 @@ input::placeholder{color:var(--ink3)}
 @keyframes rd{from{transform:translateY(-.5em);opacity:0}}
 .err{display:block;margin-top:6px;font-size:13px;line-height:1.3;color:var(--err)}
 .err:empty{display:none}
-.swap{position:absolute;left:50%;top:50%;translate:-50% -50%;z-index:2;width:48px;height:48px;border:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;background:light-dark(rgba(255,255,255,.92),rgba(60,66,88,.92));box-shadow:0 8px 20px -6px var(--sh),0 1px 2px rgba(0,0,0,.1);transition:background .2s,transform .2s}
+.swap{position:absolute;left:50%;top:50%;translate:-50% -50%;z-index:2;width:48px;height:48px;border:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;background:var(--swapbg);box-shadow:0 8px 20px -6px var(--sh),0 1px 2px rgba(0,0,0,.1);transition:background .2s,transform .2s}
 .swap svg{transition:transform .6s cubic-bezier(.3,1.4,.5,1)}
 
 /* route */
@@ -141,8 +149,8 @@ input::placeholder{color:var(--ink3)}
 .fv span{font-size:20px;color:var(--ink2)}
 .note{font-size:13px;color:var(--ink2)}
 input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:32px;margin:6px 0 4px;background:none;cursor:pointer;--p:0%}
-input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:linear-gradient(90deg,var(--acc) var(--p),light-dark(rgba(12,14,20,.12),rgba(255,255,255,.14)) var(--p))}
-input[type=range]::-moz-range-track{height:6px;border-radius:6px;background:linear-gradient(90deg,var(--acc) var(--p),light-dark(rgba(12,14,20,.12),rgba(255,255,255,.14)) var(--p))}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:linear-gradient(90deg,var(--acc) var(--p),var(--track) var(--p))}
+input[type=range]::-moz-range-track{height:6px;border-radius:6px;background:linear-gradient(90deg,var(--acc) var(--p),var(--track) var(--p))}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-11px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.25),inset 0 0 0 .5px rgba(0,0,0,.08);transition:transform .2s,background .2s}
 input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 input[type=range]:active::-webkit-slider-thumb{transform:scale(1.18);background:rgba(255,255,255,.72)}
@@ -155,8 +163,8 @@ button:focus-visible,input[type=range]:focus-visible{outline:2px solid var(--acc
 /* внутри Telegram: без «светофора», с учётом вырезов и шапки клиента */
 .tg main{place-items:start center;padding:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px) + 10px) calc(var(--tg-safe-area-inset-right,0px) + 10px) calc(var(--tg-safe-area-inset-bottom,0px) + var(--tg-content-safe-area-inset-bottom,0px) + 10px) calc(var(--tg-safe-area-inset-left,0px) + 10px)}
 .tg .lights{display:none}
-@media(prefers-reduced-transparency:reduce){.win{background:light-dark(#eef2f8,#151a28);-webkit-backdrop-filter:none;backdrop-filter:none}}
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.win{background:light-dark(rgba(244,247,252,.93),rgba(18,22,36,.93))}}
+@media(prefers-reduced-transparency:reduce){.win{background:var(--winSolid);-webkit-backdrop-filter:none;backdrop-filter:none}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.win{background:var(--winOpaque)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -254,29 +262,32 @@ button:focus-visible,input[type=range]:focus-visible{outline:2px solid var(--acc
 </div>
 </main>
 
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script>
 {
-const $=i=>document.getElementById(i), root=document.documentElement, host=root.dataset.theme||'';
+const $=i=>document.getElementById(i), root=document.documentElement, host=root.dataset.host||'', hashTg=root.dataset.tg||'';
+const dmq=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
 
-/* Telegram Mini App: вне Telegram скрипт либо не грузится, либо отдаёт platform 'unknown' */
-const tg=window.Telegram&&window.Telegram.WebApp, inTg=!!(tg&&tg.platform&&tg.platform!=='unknown');
+/* Telegram Mini App: скрипт Telegram грузится асинхронно и может не загрузиться вовсе,
+   калькулятор от него не зависит; вне Telegram он отдаёт platform 'unknown' */
+let tg=null, inTg=false, tgDark;
 const call=f=>{try{f()}catch(x){}};
 const hap=k=>{if(inTg)call(()=>k==='sel'?tg.HapticFeedback.selectionChanged():tg.HapticFeedback.impactOccurred(k))};
-const sys=()=>inTg?tg.colorScheme:host;
-let tgDark;
+const sys=()=>(inTg&&tg.colorScheme)||hashTg||host||(dmq&&dmq.matches?'dark':'light');
 function tgColors(){
   if(!inTg)return;
-  const dark=root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+  const dark=root.dataset.theme==='dark';
   if(dark===tgDark)return;tgDark=dark;
   call(()=>tg.setHeaderColor(dark?'#040817':'#7fc2ff'));
   call(()=>tg.setBackgroundColor(dark?'#0a1634':'#e6f2ff'));
   call(()=>tg.setBottomBarColor(dark?'#0a1634':'#e6f2ff'));
 }
-if(inTg){
-  root.classList.add('tg');
-  call(()=>tg.ready());call(()=>tg.expand());
-  call(()=>tg.disableVerticalSwipes());
+function initTg(){
+  const w=window.Telegram&&window.Telegram.WebApp;
+  if(inTg||!w||!w.platform||w.platform==='unknown')return;
+  tg=w;inTg=true;root.classList.add('tg');
+  call(()=>tg.ready());call(()=>tg.expand());call(()=>tg.disableVerticalSwipes());
+  call(()=>tg.onEvent('themeChanged',render));
+  render();
 }
 const K='currency-calc-glass', G=' ';
 const grp=i=>i.replace(/\B(?=(\d{3})+(?!\d))/g,G);
@@ -415,7 +426,7 @@ function render(){
   setVal(inp.feeR,String(fv));
   inp.feeR.style.setProperty('--p',(fv/5*100)+'%');
 
-  if(s.theme==='auto'){const h=sys();h?root.dataset.theme=h:root.removeAttribute('data-theme')}else root.dataset.theme=s.theme;
+  root.dataset.theme=s.theme==='auto'?sys():s.theme;
   tgColors();
   const tb=$('theme');
   if(tb.dataset.t!==s.theme){tb.dataset.t=s.theme;tb.innerHTML=TI[s.theme];tb.setAttribute('aria-label',TN[s.theme]);tb.title=TN[s.theme]}
@@ -451,13 +462,14 @@ $('seg').addEventListener('keydown',ev=>{if(ev.key==='ArrowLeft'||ev.key==='Arro
 $('swap').addEventListener('click',flip);
 $('reset').addEventListener('click',()=>{s={...D,theme:s.theme};hap('medium');render()});
 $('theme').addEventListener('click',()=>{s.theme={auto:'light',light:'dark',dark:'auto'}[s.theme];hap('light');render()});
-if(inTg)call(()=>tg.onEvent('themeChanged',render));
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change',render);
+if(dmq)call(()=>dmq.addEventListener('change',render));
 
 const ro=new ResizeObserver(fitAll);
 ro.observe($('nFrom'));ro.observe($('nTo'));
 render();
 if(document.fonts)document.fonts.ready.then(fitAll);
+if(window.Telegram&&window.Telegram.WebApp)initTg();
+else{const sc=$('tgjs');if(sc)sc.addEventListener('load',initTg)}
 }
 </script>
 </body>
