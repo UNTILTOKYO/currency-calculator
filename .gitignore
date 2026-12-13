@@ -2,3 +2,5 @@
 *.log
 .vscode/
 .idea/
+out/
+__pycache__/
