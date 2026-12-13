@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Currency Calculator</title>
+<meta name="claude:search" content="Калькулятор конвертации рублей в юани через доллар США. Вводишь курсы USD/RUB и USD/CNY, сумму в рублях или юанях и комиссию, а результат и промежуточная сумма в долларах пересчитываются сразу; направление меняется одной кнопкой. Окно в стиле macOS с эффектом жидкого стекла на цветных обоях, крупные цифры, светлая и тёмная темы. Currency converter, обменный калькулятор, кросс-курс.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;
+--s1:light-dark(#7fc2ff,#040817);--s2:light-dark(#e6f2ff,#0a1634);
+--wa:light-dark(#2f7dff,#0d2566);--wb:light-dark(#8fd8ff,#1c4fb0);
+--wc:light-dark(#5fd6d2,#07505c);--wd:light-dark(#3a7cff,#173c98);
+--we:light-dark(#ffa982,#5e2424);--wf:light-dark(#ffe0b0,#b8543f);
+--glow:light-dark(rgba(255,255,255,.75),rgba(90,130,255,.3));
+--sheen:light-dark(rgba(255,255,255,.75),rgba(150,190,255,.28));
+--ink:light-dark(#0c0e14,#f3f5fa);
+--ink2:light-dark(rgba(12,14,20,.6),rgba(243,245,250,.62));
+--ink3:light-dark(rgba(12,14,20,.3),rgba(243,245,250,.3));
+--win:light-dark(rgba(244,247,252,.52),rgba(18,22,36,.55));
+--side:light-dark(rgba(255,255,255,.34),rgba(255,255,255,.045));
+--card:light-dark(rgba(255,255,255,.74),rgba(255,255,255,.075));
+--card2:light-dark(rgba(255,255,255,.46),rgba(255,255,255,.045));
+--solid:light-dark(#fff,#2a2f40);
+--btn:light-dark(rgba(255,255,255,.6),rgba(255,255,255,.09));
+--btnh:light-dark(rgba(255,255,255,.88),rgba(255,255,255,.15));
+--rim:light-dark(rgba(255,255,255,1),rgba(255,255,255,.3));
+--rim2:light-dark(rgba(255,255,255,.35),rgba(255,255,255,.06));
+--line:light-dark(rgba(12,14,20,.08),rgba(255,255,255,.08));
+--acc:light-dark(#0071e3,#2997ff);
+--ring:light-dark(rgba(0,113,227,.3),rgba(41,151,255,.42));
+--err:light-dark(#d70015,#ff6b63);
+--sh:light-dark(rgba(16,40,96,.3),rgba(0,0,0,.6));
+}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--s2);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+h1,h2,p{margin:0}
+.wall{position:fixed;inset:0;width:100%;height:100%;z-index:-1;display:block}
+main{min-height:100%;display:grid;place-items:center;padding:clamp(10px,4vw,56px) clamp(10px,3vw,48px)}
+
+/* liquid glass */
+.gl{position:relative}
+.gl::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
+background:linear-gradient(160deg,var(--rim),var(--rim2) 28%,transparent 52%,var(--rim2) 82%,var(--rim));
+-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.win{width:min(1060px,100%);border-radius:30px;background:linear-gradient(180deg,var(--rim2),transparent 140px) var(--win);
+-webkit-backdrop-filter:blur(40px) saturate(1.8);backdrop-filter:blur(40px) saturate(1.8);
+box-shadow:0 50px 100px -40px var(--sh),0 0 0 .5px light-dark(rgba(0,0,0,.1),rgba(0,0,0,.7))}
+
+/* toolbar */
+.bar{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;padding:14px 16px 12px 20px}
+.app{display:flex;align-items:center;gap:18px}
+.lights{display:flex;gap:8px;flex:none}
+.lights i{width:12px;height:12px;border-radius:50%;background:#ff5f57;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.2)}
+.lights i+i{background:#febc2e}.lights i+i+i{background:#28c840}
+h1{font-size:16px;font-weight:600;line-height:1.2;letter-spacing:-.01em}
+.app p{font-size:13px;color:var(--ink2);line-height:1.25}
+.tools{display:flex;gap:8px;justify-content:flex-end}
+.ib,.pill{border:0;min-height:44px;border-radius:999px;background:var(--btn);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;box-shadow:0 1px 3px rgba(0,0,0,.08);transition:background .2s,transform .2s}
+.ib{width:44px}.pill{padding:0 16px 0 13px;font-size:14px;font-weight:500}
+.ib:hover,.pill:hover,.swap:hover{background:var(--btnh)}
+.ib:active,.pill:active,.swap:active{transform:scale(.94)}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.seg{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:3px;border-radius:999px;background:light-dark(rgba(12,14,20,.07),rgba(255,255,255,.08))}
+.seg button{position:relative;z-index:1;border:0;background:none;min-height:38px;padding:0 18px;border-radius:999px;font-size:14px;font-weight:500;color:var(--ink2);cursor:pointer;white-space:nowrap}
+.seg button[aria-checked=true]{color:var(--ink)}
+.thumb{position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:999px;background:light-dark(#fff,rgba(255,255,255,.17));box-shadow:0 3px 10px -2px rgba(0,0,0,.18),inset 0 .5px 0 var(--rim);transition:transform .5s cubic-bezier(.3,1.35,.5,1)}
+.seg[data-d=cr] .thumb{transform:translateX(100%)}
+
+/* layout */
+.body{display:grid;gap:14px;padding:4px 14px 14px}
+.conv{display:grid;gap:12px;align-content:start}
+.pair{position:relative;display:grid;gap:12px}
+.side{border-radius:24px;padding:12px;background:var(--side);display:grid;gap:10px;align-content:start}
+.side h2{margin:4px 6px 0;font-size:13px;font-weight:600;color:var(--ink2)}
+
+/* cards */
+.card{border-radius:22px;background:var(--card);box-shadow:0 1px 2px rgba(0,0,0,.04),0 10px 30px -16px var(--sh);transition:box-shadow .2s}
+.card:focus-within{box-shadow:0 0 0 3px var(--ring),0 10px 30px -16px var(--sh)}
+.card.bad{box-shadow:0 0 0 2px var(--err),0 10px 30px -16px var(--sh)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.lab{font-size:13px;color:var(--ink2);white-space:nowrap}
+.ico{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none;color:#fff;font-size:17px;font-weight:600;line-height:1;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -2px 5px rgba(0,0,0,.16)}
+.rub{background:linear-gradient(160deg,#5b93ff,#1d5bd8)}
+.cny{background:linear-gradient(160deg,#ff6e57,#d62e22)}
+.usd{background:linear-gradient(160deg,#3fd083,#14985a)}
+.cur{display:flex;align-items:center;gap:10px}
+.cur strong{display:block;font-size:15px;font-weight:600;line-height:1.2}
+.cur small{display:block;font-size:13px;color:var(--ink2);line-height:1.25}
+.amt{padding:16px 20px 18px}
+.num{position:relative;height:1.22em;margin-top:6px;font-size:clamp(44px,7.2vw,76px);font-weight:300;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+.num>*{position:absolute;inset:0;font-size:var(--fs,1em);line-height:1.22}
+.num input{width:100%;height:100%;border:0;padding:0;margin:0;background:none;outline:none;font-weight:300;letter-spacing:inherit;text-align:right;caret-color:var(--acc)}
+.num:not(:focus-within) input,.num:not(:focus-within) input::placeholder{color:transparent}
+.num:focus-within .roll{visibility:hidden}
+input::placeholder{color:var(--ink3)}
+.roll,.usd-v{display:flex;align-items:center;justify-content:flex-end;white-space:pre;pointer-events:none}
+.r{display:inline-block;animation:ru .55s cubic-bezier(.2,.85,.25,1.1) both}
+.r.d{animation-name:rd}
+@keyframes ru{from{transform:translateY(.5em);opacity:0}}
+@keyframes rd{from{transform:translateY(-.5em);opacity:0}}
+.err{display:block;margin-top:6px;font-size:13px;line-height:1.3;color:var(--err)}
+.err:empty{display:none}
+.swap{position:absolute;left:50%;top:50%;translate:-50% -50%;z-index:2;width:48px;height:48px;border:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;background:light-dark(rgba(255,255,255,.92),rgba(60,66,88,.92));box-shadow:0 8px 20px -6px var(--sh),0 1px 2px rgba(0,0,0,.1);transition:background .2s,transform .2s}
+.swap svg{transition:transform .6s cubic-bezier(.3,1.4,.5,1)}
+
+/* route */
+.route{border-radius:22px;background:var(--card2);padding:16px 18px 14px}
+.steps{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr) auto;align-items:center;gap:10px}
+.op{display:grid;grid-template-rows:auto 2px auto;justify-items:center;gap:6px;font-size:13px;line-height:1.15;color:var(--ink2);text-align:center}
+.op span,.op small{font-size:13px;min-height:1.15em;font-variant-numeric:tabular-nums}
+.op i{position:relative;width:100%;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--ink3),var(--acc))}
+.op i::after{content:"";position:absolute;right:0;top:50%;width:7px;height:7px;border:solid var(--acc);border-width:2px 2px 0 0;transform:translateY(-50%) rotate(45deg)}
+.mid{display:flex;align-items:center;gap:10px;padding:6px 16px 6px 6px;border-radius:999px;background:var(--card);box-shadow:0 6px 18px -10px var(--sh)}
+.mid>div{display:grid;line-height:1.15}
+.usd-v{justify-content:flex-start;font-size:clamp(20px,2.4vw,26px);font-weight:400;letter-spacing:-.015em;font-variant-numeric:tabular-nums}
+.mid small{font-size:13px;color:var(--ink2)}
+.facts{display:flex;flex-wrap:wrap;gap:10px 32px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.facts div{display:grid;line-height:1.3}
+.facts span{font-size:13px;color:var(--ink2)}
+.facts b{font-size:16px;font-weight:500;font-variant-numeric:tabular-nums}
+.facts [hidden]{display:none}
+
+/* rates & fee */
+.rate{display:block;padding:12px 16px 12px;cursor:text}
+.pn{display:flex;align-items:center;gap:9px}
+.pn strong{font-size:15px;font-weight:600}
+.duo{display:flex}
+.duo .ico{width:26px;height:26px;font-size:13px}
+.duo .ico+.ico{margin-left:-8px;box-shadow:0 0 0 2px var(--solid),inset 0 1px 0 rgba(255,255,255,.45)}
+.rate input{display:block;width:100%;min-height:44px;margin-top:4px;border:0;padding:0;background:none;outline:none;font-size:34px;font-weight:300;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.fee{padding:12px 16px 14px}
+.fee label{font-size:15px;font-weight:600}
+.fv{display:flex;align-items:baseline;gap:3px}
+.fv input{width:3.2em;min-height:44px;border:0;padding:0;background:none;outline:none;text-align:right;font-size:26px;font-weight:300;font-variant-numeric:tabular-nums}
+.fv span{font-size:20px;color:var(--ink2)}
+.note{font-size:13px;color:var(--ink2)}
+input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:32px;margin:6px 0 4px;background:none;cursor:pointer;--p:0%}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:linear-gradient(90deg,var(--acc) var(--p),light-dark(rgba(12,14,20,.12),rgba(255,255,255,.14)) var(--p))}
+input[type=range]::-moz-range-track{height:6px;border-radius:6px;background:linear-gradient(90deg,var(--acc) var(--p),light-dark(rgba(12,14,20,.12),rgba(255,255,255,.14)) var(--p))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-11px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.25),inset 0 0 0 .5px rgba(0,0,0,.08);transition:transform .2s,background .2s}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.18);background:rgba(255,255,255,.72)}
+button:focus-visible,input[type=range]:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+@media(min-width:900px){.body{grid-template-columns:300px minmax(0,1fr);grid-template-areas:"side conv";padding:4px 16px 16px}.side{grid-area:side}.conv{grid-area:conv}}
+@media(min-width:560px) and (max-width:899px){.side{grid-template-columns:1fr 1fr}.side h2,.fee{grid-column:1/-1}}
+@media(max-width:720px){.bar{grid-template-columns:minmax(0,1fr) auto;padding:12px 12px 10px 16px}.seg{grid-column:1/-1;order:3}.pill span{display:none}.pill{width:44px;padding:0}}
+@media(max-width:520px){.app{gap:12px}.body{padding:2px 10px 10px}.amt{padding:14px 16px 16px}.route{padding:14px 12px 12px}.steps{gap:6px}.steps>.ico{width:28px;height:28px;font-size:15px}.mid{gap:8px;padding:4px 12px 4px 4px}.mid .ico{width:28px;height:28px;font-size:15px}.facts{gap:10px 20px}.side{padding:10px}}
+/* внутри Telegram: без «светофора», с учётом вырезов и шапки клиента */
+.tg main{place-items:start center;padding:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px) + 10px) calc(var(--tg-safe-area-inset-right,0px) + 10px) calc(var(--tg-safe-area-inset-bottom,0px) + var(--tg-content-safe-area-inset-bottom,0px) + 10px) calc(var(--tg-safe-area-inset-left,0px) + 10px)}
+.tg .lights{display:none}
+@media(prefers-reduced-transparency:reduce){.win{background:light-dark(#eef2f8,#151a28);-webkit-backdrop-filter:none;backdrop-filter:none}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.win{background:light-dark(rgba(244,247,252,.93),rgba(18,22,36,.93))}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<svg class="wall" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs>
+<linearGradient id="g0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--s1)"/><stop offset="1" style="stop-color:var(--s2)"/></linearGradient>
+<linearGradient id="g1" x1="0" y1="0" x2="1" y2=".6"><stop offset="0" style="stop-color:var(--wa)"/><stop offset="1" style="stop-color:var(--wb)"/></linearGradient>
+<linearGradient id="g2" x1="0" y1=".2" x2="1" y2=".8"><stop offset="0" style="stop-color:var(--wc)"/><stop offset="1" style="stop-color:var(--wd)"/></linearGradient>
+<linearGradient id="g3" x1="0" y1="1" x2="1" y2="0"><stop offset="0" style="stop-color:var(--we)"/><stop offset="1" style="stop-color:var(--wf)"/></linearGradient>
+<radialGradient id="g4"><stop offset="0" style="stop-color:var(--glow)"/><stop offset="1" style="stop-color:var(--glow);stop-opacity:0"/></radialGradient>
+</defs>
+<rect width="1600" height="1000" fill="url(#g0)"/>
+<circle cx="1180" cy="250" r="430" fill="url(#g4)"/>
+<path d="M0 0H1600V250C1380 350 1170 210 930 300C690 390 500 580 250 560C140 551 60 520 0 490Z" fill="url(#g1)"/>
+<path d="M0 660C220 540 430 480 660 540C910 606 1050 430 1270 390C1410 364 1520 390 1600 420V1000H0Z" fill="url(#g2)"/>
+<path d="M560 1000C720 860 880 780 1090 770C1310 760 1450 670 1600 600V1000Z" fill="url(#g3)"/>
+<g fill="none" stroke-width="2" style="stroke:var(--sheen)">
+<path d="M0 490C60 520 140 551 250 560C500 580 690 390 930 300C1170 210 1380 350 1600 250"/>
+<path d="M0 660C220 540 430 480 660 540C910 606 1050 430 1270 390C1410 364 1520 390 1600 420"/>
+<path d="M560 1000C720 860 880 780 1090 770C1310 760 1450 670 1600 600"/>
+</g>
+</svg>
+
+<main>
+<div class="win gl">
+  <header class="bar">
+    <div class="app">
+      <div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div><h1>Конвертер валют</h1><p>через доллар США</p></div>
+    </div>
+    <div class="seg" id="seg" role="radiogroup" aria-label="Направление обмена">
+      <span class="thumb"></span>
+      <button type="button" role="radio" data-d="rc" id="d-rc">RUB → CNY</button>
+      <button type="button" role="radio" data-d="cr" id="d-cr">CNY → RUB</button>
+    </div>
+    <div class="tools">
+      <button class="ib gl" id="theme" type="button"></button>
+      <button class="pill gl" id="reset" type="button" aria-label="Сбросить значения"><svg class="i" viewBox="0 0 24 24"><path d="M3 4v6h6"/><path d="M5.1 15a8 8 0 1 0 1.9-8.6L3 10"/></svg><span>Сбросить</span></button>
+    </div>
+  </header>
+
+  <div class="body">
+    <section class="conv" aria-label="Конвертация">
+      <div class="pair">
+        <div class="card gl amt" id="cFrom">
+          <div class="row"><span class="cur" id="kFrom"></span><span class="lab">Отдаёте</span></div>
+          <div class="num" id="nFrom"><input id="from" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="0" aria-label="Сумма, которую отдаёте" aria-describedby="eFrom"><div class="roll" id="rFrom" aria-hidden="true"></div></div>
+          <span class="err" id="eFrom" aria-live="polite"></span>
+        </div>
+        <button class="swap gl" id="swap" type="button" aria-label="Поменять валюты местами"><svg class="i" id="swapI" viewBox="0 0 24 24"><path d="M8 19V5M4.5 8.5 8 5l3.5 3.5M16 5v14M12.5 15.5 16 19l3.5-3.5"/></svg></button>
+        <div class="card gl amt" id="cTo">
+          <div class="row"><span class="cur" id="kTo"></span><span class="lab">Получаете</span></div>
+          <div class="num" id="nTo"><input id="to" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="0" aria-label="Сумма, которую получаете" aria-describedby="eTo"><div class="roll" id="rTo" aria-hidden="true"></div></div>
+          <span class="err" id="eTo" aria-live="polite"></span>
+        </div>
+      </div>
+
+      <div class="route gl" aria-label="Маршрут конвертации">
+        <div class="steps">
+          <b class="ico" id="n1"></b>
+          <div class="op"><span id="op1"></span><i></i><small id="opf"></small></div>
+          <div class="mid gl"><b class="ico usd">$</b><div><span class="usd-v" id="usd"></span><small>в долларах</small></div></div>
+          <div class="op"><span id="op2"></span><i></i><small></small></div>
+          <b class="ico" id="n2"></b>
+        </div>
+        <div class="facts">
+          <div><span>Кросс-курс</span><b id="fx"></b></div>
+          <div><span>Комиссия</span><b id="ff"></b></div>
+          <div id="effW"><span>Курс с комиссией</span><b id="fe"></b></div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="side gl" aria-label="Курсы и комиссия">
+      <h2>Курсы</h2>
+      <label class="card gl rate" id="cA" for="a">
+        <span class="row"><span class="pn"><span class="duo"><b class="ico usd">$</b><b class="ico rub">₽</b></span><strong>USD/RUB</strong></span><span class="lab">₽ за 1 $</span></span>
+        <input id="a" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="0" aria-describedby="eA">
+        <span class="err" id="eA" aria-live="polite"></span>
+      </label>
+      <label class="card gl rate" id="cB" for="b">
+        <span class="row"><span class="pn"><span class="duo"><b class="ico usd">$</b><b class="ico cny">¥</b></span><strong>USD/CNY</strong></span><span class="lab">¥ за 1 $</span></span>
+        <input id="b" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="0" aria-describedby="eB">
+        <span class="err" id="eB" aria-live="polite"></span>
+      </label>
+      <div class="card gl fee" id="cF">
+        <div class="row"><label for="fee">Комиссия</label><span class="fv"><input id="fee" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="0" aria-describedby="eF"><span>%</span></span></div>
+        <input type="range" id="feeR" min="0" max="5" step="0.1" aria-label="Комиссия, от 0 до 5 %">
+        <p class="note">Удерживается из отдаваемой суммы до обмена</p>
+        <span class="err" id="eF" aria-live="polite"></span>
+      </div>
+    </aside>
+  </div>
+</div>
+</main>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i), root=document.documentElement, host=root.dataset.theme||'';
+
+/* Telegram Mini App: вне Telegram скрипт либо не грузится, либо отдаёт platform 'unknown' */
+const tg=window.Telegram&&window.Telegram.WebApp, inTg=!!(tg&&tg.platform&&tg.platform!=='unknown');
+const call=f=>{try{f()}catch(x){}};
+const hap=k=>{if(inTg)call(()=>k==='sel'?tg.HapticFeedback.selectionChanged():tg.HapticFeedback.impactOccurred(k))};
+const sys=()=>inTg?tg.colorScheme:host;
+let tgDark;
+function tgColors(){
+  if(!inTg)return;
+  const dark=root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+  if(dark===tgDark)return;tgDark=dark;
+  call(()=>tg.setHeaderColor(dark?'#040817':'#7fc2ff'));
+  call(()=>tg.setBackgroundColor(dark?'#0a1634':'#e6f2ff'));
+  call(()=>tg.setBottomBarColor(dark?'#0a1634':'#e6f2ff'));
+}
+if(inTg){
+  root.classList.add('tg');
+  call(()=>tg.ready());call(()=>tg.expand());
+  call(()=>tg.disableVerticalSwipes());
+}
+const K='currency-calc-glass', G=' ';
+const grp=i=>i.replace(/\B(?=(\d{3})+(?!\d))/g,G);
+
+/* ввод: цифры, одна запятая, минус оставляем, чтобы показать ошибку */
+function clean(v,g){
+  v=String(v).replace(/\./g,',').replace(/[^\d,\-]/g,'');
+  const neg=v.includes('-'), k=v.replace(/-/g,'').indexOf(',');
+  v=v.replace(/-/g,'');
+  let i=k<0?v:v.slice(0,k), f=k<0?'':v.slice(k+1).replace(/,/g,'');
+  i=i.replace(/^0+(?=\d)/,'').slice(0,12);f=f.slice(0,6);
+  return (neg?'-':'')+(g?grp(i):i)+(k<0?'':','+f);
+}
+function tidy(e,g){
+  const old=e.value, pos=e.selectionStart??old.length, sig=c=>/[\d,.\-]/.test(c);
+  let n=0;for(let i=0;i<pos;i++)if(sig(old[i]))n++;
+  const v=clean(old,g);
+  if(v!==old){e.value=v;let i=0,c=0;while(i<v.length&&c<n){if(sig(v[i]))c++;i++}try{e.setSelectionRange(i,i)}catch(x){}}
+  return v;
+}
+
+/* точная арифметика: дроби на BigInt, округление только при показе */
+const abs=x=>x<0n?-x:x;
+const gcd=(a,b)=>{a=abs(a);b=abs(b);while(b)[a,b]=[b,a%b];return a||1n};
+const Q=(n,d=1n)=>{if(d<0n){n=-n;d=-d}const g=gcd(n,d);return{n:n/g,d:d/g}};
+const mul=(x,y)=>Q(x.n*y.n,x.d*y.d), div=(x,y)=>Q(x.n*y.d,x.d*y.n), sub=(x,y)=>Q(x.n*y.d-y.n*x.d,x.d*y.d);
+const cmp=(x,y)=>{const d=x.n*y.d-y.n*x.d;return d>0n?1:d<0n?-1:0};
+const ONE=Q(1n), HUND=Q(100n);
+function num(t){
+  t=String(t).replace(/[\s  ]/g,'').replace(',','.');
+  const neg=t.includes('-');t=t.replace(/-/g,'');
+  if(!/\d/.test(t))return{q:Q(0n),empty:true,zero:true,neg};
+  const m=/^(\d*)\.?(\d*)$/.exec(t);
+  if(!m)return{q:Q(0n),bad:true};
+  const q=Q(BigInt((m[1]||'0')+m[2]),10n**BigInt(m[2].length));
+  return{q,neg,zero:q.n===0n};
+}
+function fmt(q,dp=2){
+  const p=10n**BigInt(dp), r=(q.n*p*2n+q.d)/(2n*q.d), t=r.toString().padStart(dp+1,'0');
+  return grp(t.slice(0,t.length-dp))+','+t.slice(t.length-dp);
+}
+
+/* анимация цифр в духе numericText */
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+const fl=t=>parseFloat(String(t).replace(/[^\d,]/g,'').replace(',','.'))||0;
+function roll(e,str){
+  const old=e.dataset.v;
+  if(old===str)return;
+  e.dataset.v=str;
+  if(old===undefined||RM.matches){e.textContent=str;return}
+  const up=fl(str)>=fl(old), n=str.length, m=old.length;let c=0;
+  e.replaceChildren(...[...str].map((ch,i)=>{
+    const sp=document.createElement('span');sp.textContent=ch;
+    const j=i-n+m;
+    if(j<0||old[j]!==ch){sp.className=up?'r':'r d';sp.style.animationDelay=(c++*18)+'ms'}
+    return sp}));
+}
+
+/* крупные цифры ужимаются, чтобы влезть, как в Калькуляторе */
+const cx=document.createElement('canvas').getContext('2d');
+function fit(box,str){
+  const cs=getComputedStyle(box), max=parseFloat(cs.fontSize);
+  cx.font='300 '+max+'px '+cs.fontFamily;
+  const w=cx.measureText(str||'0').width;
+  const fs=w>0?Math.max(22,Math.min(max,max*(box.clientWidth-2)/w)):max;
+  box.style.setProperty('--fs',fs.toFixed(1)+'px');
+}
+const inp={from:$('from'),to:$('to'),a:$('a'),b:$('b'),fee:$('fee'),feeR:$('feeR')};
+function fitAll(){
+  fit($('nFrom'),document.activeElement===inp.from?inp.from.value:$('rFrom').dataset.v);
+  fit($('nTo'),document.activeElement===inp.to?inp.to.value:$('rTo').dataset.v);
+}
+
+const C={RUB:{g:'₽',n:'Российский рубль',c:'rub'},CNY:{g:'¥',n:'Китайский юань',c:'cny'}};
+const chip=k=>'<b class="ico '+C[k].c+'">'+C[k].g+'</b><span><strong>'+k+'</strong><small>'+C[k].n+'</small></span>';
+const TI={
+  auto:'<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>',
+  light:'<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>',
+  dark:'<svg class="i" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>'};
+const TN={auto:'Тема: как в системе',light:'Тема: светлая',dark:'Тема: тёмная'};
+
+const D={a:'88,50',b:'6,55',fee:'0',amt:grp('100000'),side:'from',dir:'rc',theme:'auto'};
+let s={...D};
+try{const v=JSON.parse(localStorage.getItem(K)||'{}');for(const k in D)if(typeof v[k]==='string')s[k]=v[k]}catch(x){}
+s.a=clean(s.a);s.b=clean(s.b);s.fee=clean(s.fee);s.amt=clean(s.amt,true);
+if(s.side!=='to')s.side='from';if(s.dir!=='cr')s.dir='rc';if(!/^(light|dark)$/.test(s.theme))s.theme='auto';
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(s))}catch(x){}};
+
+const setVal=(e,v)=>{if(document.activeElement!==e&&e.value!==v)e.value=v};
+const html=(id,v)=>{const e=$(id);if(e.dataset.h!==v){e.dataset.h=v;e.innerHTML=v}};
+const text=(id,v)=>{const e=$(id);if(e.textContent!==v)e.textContent=v};
+const rateErr=r=>r.bad?'Введите число':r.neg?'Курс не может быть отрицательным':r.empty?'Введите курс':r.zero?'Курс не может быть нулём: на ноль делить нельзя':'';
+
+function render(){
+  const rc=s.dir==='rc', fk=rc?'RUB':'CNY', tk=rc?'CNY':'RUB';
+  const A=num(s.a), B=num(s.b), F=num(s.fee), X=num(s.amt);
+  const ea=rateErr(A), eb=rateErr(B);
+  const ef=F.bad?'Введите число':F.neg?'Комиссия не может быть отрицательной':cmp(F.q,HUND)>=0?'Комиссия должна быть меньше 100 %':'';
+  const ex=X.bad?'Введите число':X.neg?'Сумма не может быть отрицательной':'';
+  const flag=(id,card,m)=>{text(id,m);$(card).classList.toggle('bad',!!m)};
+  flag('eA','cA',ea);flag('eB','cB',eb);flag('eF','cF',ef);
+  flag('eFrom','cFrom',s.side==='from'?ex:'');flag('eTo','cTo',s.side==='to'?ex:'');
+
+  const ok=!ea&&!eb&&!ef&&!ex, rF=rc?A.q:B.q, rT=rc?B.q:A.q;
+  let S,T,U,N;
+  if(ok){
+    const keep=sub(ONE,div(F.q,HUND));
+    if(s.side==='from'){S=X.q;N=mul(S,keep);U=div(N,rF);T=mul(U,rT)}
+    else{T=X.q;U=div(T,rT);N=mul(U,rF);S=div(N,keep)}
+  }
+  const raw=s.amt||'0', dash='—';
+  const vF=s.side==='from'?raw:ok?fmt(S):dash, vT=s.side==='to'?raw:ok?fmt(T):dash;
+  setVal(inp.from,s.side==='from'?s.amt:ok?fmt(S):'');
+  setVal(inp.to,s.side==='to'?s.amt:ok?fmt(T):'');
+  roll($('rFrom'),vF);roll($('rTo'),vT);
+  html('kFrom',chip(fk));html('kTo',chip(tk));
+
+  const seg=$('seg');seg.dataset.d=s.dir;
+  for(const b of seg.querySelectorAll('button'))b.setAttribute('aria-checked',String(b.dataset.d===s.dir));
+
+  const n1=$('n1'),n2=$('n2');
+  n1.className='ico '+C[fk].c;n1.textContent=C[fk].g;n2.className='ico '+C[tk].c;n2.textContent=C[tk].g;
+  text('op1','÷ '+((rc?ea:eb)?dash:(rc?s.a:s.b)));
+  text('op2','× '+((rc?eb:ea)?dash:(rc?s.b:s.a)));
+  text('opf',!ef&&!F.zero?'−'+s.fee+' %':'');
+  roll($('usd'),ok?fmt(U):dash);
+
+  text('fx',!ea&&!eb?'1 ¥ = '+fmt(div(A.q,B.q),4)+' ₽':dash);
+  text('ff',ok?(F.zero?'нет':fmt(sub(S,N))+' '+C[fk].g):dash);
+  const eff=ok&&!F.zero&&S.n>0n&&T.n>0n;
+  $('effW').hidden=!eff;
+  if(eff)text('fe','1 ¥ = '+fmt(rc?div(S,T):div(T,S),4)+' ₽');
+
+  setVal(inp.a,s.a);setVal(inp.b,s.b);setVal(inp.fee,s.fee);
+  const fv=Math.min(5,Math.max(0,fl(s.fee)));
+  setVal(inp.feeR,String(fv));
+  inp.feeR.style.setProperty('--p',(fv/5*100)+'%');
+
+  if(s.theme==='auto'){const h=sys();h?root.dataset.theme=h:root.removeAttribute('data-theme')}else root.dataset.theme=s.theme;
+  tgColors();
+  const tb=$('theme');
+  if(tb.dataset.t!==s.theme){tb.dataset.t=s.theme;tb.innerHTML=TI[s.theme];tb.setAttribute('aria-label',TN[s.theme]);tb.title=TN[s.theme]}
+
+  fitAll();save();
+}
+
+let spin=0;
+function flip(){
+  s.dir=s.dir==='rc'?'cr':'rc';
+  s.side=s.side==='from'?'to':'from';
+  $('swapI').style.transform='rotate('+(++spin*180)+'deg)';
+  hap('sel');
+  render();
+}
+
+for(const k of ['from','to']){
+  const e=inp[k];
+  e.addEventListener('input',()=>{s.amt=tidy(e,true);s.side=k;render()});
+  e.addEventListener('focus',fitAll);
+  e.addEventListener('blur',render);
+  e.addEventListener('keydown',ev=>{if(ev.key==='Enter')e.blur()});
+}
+for(const k of ['a','b','fee']){
+  const e=inp[k];
+  e.addEventListener('input',()=>{s[k]=tidy(e,false);render()});
+  e.addEventListener('blur',render);
+  e.addEventListener('keydown',ev=>{if(ev.key==='Enter')e.blur()});
+}
+inp.feeR.addEventListener('input',()=>{s.fee=inp.feeR.value.replace('.',',');render()});
+$('seg').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b&&b.dataset.d!==s.dir)flip()});
+$('seg').addEventListener('keydown',ev=>{if(ev.key==='ArrowLeft'||ev.key==='ArrowRight'){ev.preventDefault();flip();$('d-'+s.dir).focus()}});
+$('swap').addEventListener('click',flip);
+$('reset').addEventListener('click',()=>{s={...D,theme:s.theme};hap('medium');render()});
+$('theme').addEventListener('click',()=>{s.theme={auto:'light',light:'dark',dark:'auto'}[s.theme];hap('light');render()});
+if(inTg)call(()=>tg.onEvent('themeChanged',render));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',render);
+
+const ro=new ResizeObserver(fitAll);
+ro.observe($('nFrom'));ro.observe($('nTo'));
+render();
+if(document.fonts)document.fonts.ready.then(fitAll);
+}
+</script>
+</body>
+</html>
