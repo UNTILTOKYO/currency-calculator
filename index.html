@@ -51,7 +51,7 @@ body{margin:0;background:var(--s2);color:var(--ink);font:16px/1.45 -apple-system
 button,input{font:inherit;color:inherit}
 button{touch-action:manipulation}
 h1,h2,p{margin:0}
-.wall{position:fixed;inset:0;width:100%;height:100%;z-index:-1;display:block}
+.wall{position:fixed;top:0;left:0;width:100%;height:var(--wall-h,100%);z-index:-1;display:block}
 main{min-height:100%;display:grid;place-items:center;padding:clamp(10px,4vw,56px) clamp(10px,3vw,48px)}
 
 /* liquid glass */
@@ -505,6 +505,16 @@ document.addEventListener('pointerdown',e=>{
   a.blur();
   if(inTg)call(()=>tg.hideKeyboard());
 },true);
+
+/* обои не масштабируются, когда клавиатура сжимает экран: высота меняется
+   только при смене ширины (поворот) или когда экран стал выше */
+let wallW=0,wallH=0;
+function wallSize(){
+  const w=innerWidth,h=innerHeight;
+  if(w!==wallW){wallW=w;wallH=h}else if(h>wallH)wallH=h;else return;
+  root.style.setProperty('--wall-h',wallH+'px');
+}
+wallSize();addEventListener('resize',wallSize);
 
 const ro=new ResizeObserver(fitAll);
 ro.observe($('nFrom'));ro.observe($('nTo'));
